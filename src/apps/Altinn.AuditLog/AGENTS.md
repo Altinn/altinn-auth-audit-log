@@ -36,7 +36,7 @@ docker build -f src/apps/Altinn.AuditLog/Dockerfile .
 
 - **This vertical is a build island**: its own `Directory.Build.props` and `.targets`, `Directory.Packages.props` with central package management off (versions are in the csproj files), and an `.editorconfig` with `root = true`. Do not merge it into shared build files.
 - **The queue messages are a contract with the producers.** The decoders in `src/Altinn.Auth.AuditLog.Core/Queue` handle both plain JSON and versioned, compressed messages. Messages already on a queue must still decode after a change.
-- **Do not turn failures into poison messages.** Only data errors go to the poison queue. Transient and systemic failures leave the messages on the queue, because a poisoned message is an audit event that is missing from the database. See the retry design in [README.md](README.md).
+- **Do not turn failures into poison messages.** Data errors go to the poison queue, and so does any message dequeued more than `MaxDequeueCount` times, whatever the cause. Otherwise transient and systemic failures leave the messages on the queue, because a poisoned message is an audit event that is missing from the database. See the retry design in [README.md](README.md).
 - **Delivery is at least once**, so the same event can be stored twice.
 - **The migrations run at startup** and are embedded in the Persistence assembly. Add a new `v0.xx` folder; do not edit one that has been deployed.
 - **The folder is `Altinn.AuditLog`, the projects are `Altinn.Auth.AuditLog`.** The service name in telemetry is `auditlog`, and the meter is `Altinn.Auth.AuditLog`. Renaming them breaks queries and alerts.
